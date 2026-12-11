@@ -1,33 +1,28 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plane } from "lucide-react";
 
 export default function LoginPage() {
-  const router = useRouter();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Fehler aus der URL lesen (NextAuth leitet bei falschem Login auf /login?error=… zurück)
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    if (p.get("error")) setError("Benutzername oder Passwort falsch.");
+  }, []);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setLoading(true);
-    const res = await signIn("credentials", {
-      username,
-      password,
-      redirect: false,
-    });
+    // redirectTo = echte Weiterleitung durch NextAuth -> Session-Cookie ist danach sicher gesetzt.
+    await signIn("credentials", { username, password, redirectTo: "/" });
     setLoading(false);
-    if (res?.error) {
-      setError("Benutzername oder Passwort falsch.");
-    } else {
-      router.push("/");
-      router.refresh();
-    }
   }
 
   return (
