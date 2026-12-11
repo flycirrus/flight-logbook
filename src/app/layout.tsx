@@ -38,7 +38,9 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col bg-zinc-950 text-white">
-        {session?.user && <Nav userEmail={session.user.email ?? undefined} />}
+        {session?.user && (
+          <Nav userEmail={session.user.name ?? session.user.email ?? undefined} />
+        )}
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
           {children}
         </main>
