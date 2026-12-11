@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Aircraft {
+  id           String        @id @default(cuid())
+  model        String
+  registration String?
+  category     String        // SEP, MEP, JET, SIM
+  engineType   String        // SE, ME
+  isMultiPilot Boolean       @default(false)
+  flights      FlightEntry[]
+
+  @@unique([model, registration])
+}
+
+model FlightEntry {
+  id             String   @id @default(cuid())
+  flightNumber   Int      @unique
+  date           DateTime
+  page           Int?
+  rowOnPage      Int?
+
+  // Departure
+  depPlace       String
+  depTime        DateTime?
+
+  // Arrival
+  arrPlace       String
+  arrTime        DateTime?
+
+  // Aircraft
+  aircraft       Aircraft @relation(fields: [aircraftId], references: [id])
+  aircraftId     String
+  singleEngine   Boolean  @default(false)
+  multiEngine    Boolean  @default(false)
+
+  // Flight Times (stored in minutes)
+  totalFlightTime  Int    @default(0)
+  multiPilotTime   Int    @default(0)
+  picTime          Int    @default(0)
+  copilotTime      Int    @default(0)
+  dualTime         Int    @default(0)
+  instructorTime   Int    @default(0)
+
+  // Takeoffs & Landings
+  takeoffsDay    Int      @default(0)
+  takeoffsNight  Int      @default(0)
+  landingsDay    Int      @default(0)
+  landingsNight  Int      @default(0)
+
+  // Conditions
+  condNight      Int      @default(0)
+  condIFR        Int      @default(0)
+
+  // Crew
+  picName        String?
+  comment        String?
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([date])
+  @@index([aircraftId])
+}
